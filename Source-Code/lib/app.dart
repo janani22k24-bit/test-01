@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'state/habit_hive_controller.dart';
 import 'theme/app_theme.dart';
 import 'screens/today_screen.dart';
+import 'screens/habits_screen.dart';
 import 'screens/hives_screen.dart';
 import 'screens/analytics_screen.dart';
 import 'screens/profile_screen.dart';
@@ -60,6 +61,12 @@ class _HabitHiveAppState extends State<HabitHiveApp> {
               selectedColor: _seedColor,
               onColorChanged: _changeColor,
               userName: _loggedInUser,
+              onUserNameChanged: (name) => setState(() {
+                _loggedInUser = name;
+              }),
+              onLogout: () => setState(() {
+                _isLoggedIn = false;
+              }),
             )
           : LoginScreen(
               onLoginSuccess: (name) => setState(() {
@@ -79,6 +86,8 @@ class MainShell extends StatefulWidget {
     required this.selectedColor,
     required this.onColorChanged,
     required this.userName,
+    required this.onUserNameChanged,
+    required this.onLogout,
   });
 
   final HabitHiveController controller;
@@ -86,6 +95,8 @@ class MainShell extends StatefulWidget {
   final Color selectedColor;
   final ValueChanged<Color> onColorChanged;
   final String userName;
+  final ValueChanged<String> onUserNameChanged;
+  final VoidCallback onLogout;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -102,9 +113,14 @@ class _MainShellState extends State<MainShell> {
         final screens = [
           TodayScreen(
             controller: widget.controller,
-            onOpenSettings: () => setState(() => _currentIndex = 3),
+            onOpenSettings: () => setState(() => _currentIndex = 4),
+            userName: widget.userName,
           ),
-          HivesScreen(controller: widget.controller),
+          HabitsScreen(controller: widget.controller),
+          HivesScreen(
+            controller: widget.controller,
+            userName: widget.userName,
+          ),
           AnalyticsScreen(controller: widget.controller),
           ProfileScreen(
             controller: widget.controller,
@@ -112,6 +128,8 @@ class _MainShellState extends State<MainShell> {
             selectedColor: widget.selectedColor,
             onColorChanged: widget.onColorChanged,
             userName: widget.userName,
+            onUserNameChanged: widget.onUserNameChanged,
+            onLogout: widget.onLogout,
           ),
         ];
 
@@ -127,14 +145,19 @@ class _MainShellState extends State<MainShell> {
             },
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.today_outlined),
-                selectedIcon: Icon(Icons.today),
-                label: 'Today',
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.check_circle_outline),
+                selectedIcon: Icon(Icons.check_circle),
+                label: 'My Habits',
               ),
               NavigationDestination(
                 icon: Icon(Icons.hive_outlined),
                 selectedIcon: Icon(Icons.hive),
-                label: 'Hives',
+                label: 'My Hives',
               ),
               NavigationDestination(
                 icon: Icon(Icons.bar_chart_outlined),

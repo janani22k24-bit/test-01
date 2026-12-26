@@ -7,15 +7,21 @@ class HiveMemberRow extends StatelessWidget {
     super.key,
     required this.member,
     this.onNudge,
+    this.onRemove,
   });
 
   final HiveMember member;
   final VoidCallback? onNudge;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final canNudge = !member.isCurrentUser && !member.checkedInToday;
+    final recentlyNudged = member.lastNudgedAt != null &&
+        DateTime.now().difference(member.lastNudgedAt!) <
+            const Duration(hours: 24);
+    final canNudge =
+        !member.isCurrentUser && !member.checkedInToday && !recentlyNudged;
 
     return ListTile(
       leading: CircleAvatar(
@@ -34,7 +40,11 @@ class HiveMemberRow extends StatelessWidget {
       ),
       title: Text(member.name),
       subtitle: Text(
-        member.checkedInToday ? 'Checked in today' : 'Pending today',
+        member.checkedInToday
+            ? 'Checked in today'
+            : recentlyNudged
+                ? 'Pending · recently nudged'
+                : 'Pending today',
         style: TextStyle(
           color: member.checkedInToday ? scheme.primary : scheme.error,
           fontSize: 12,
@@ -52,6 +62,12 @@ class HiveMemberRow extends StatelessWidget {
               label: const Text('Nudge'),
             ),
           ],
+          if (!member.isCurrentUser && onRemove != null)
+            IconButton(
+              tooltip: 'Remove member',
+              onPressed: onRemove,
+              icon: const Icon(Icons.person_remove_outlined),
+            ),
         ],
       ),
     );

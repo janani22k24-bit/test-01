@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/habit.dart';
 import '../state/habit_hive_controller.dart';
+import 'history_screen.dart';
 import '../widgets/habit_card.dart';
 import '../widgets/habit_form_sheet.dart';
 
@@ -9,10 +10,12 @@ class TodayScreen extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onOpenSettings,
+    required this.userName,
   });
 
   final HabitHiveController controller;
   final VoidCallback onOpenSettings;
+  final String userName;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +49,16 @@ class TodayScreen extends StatelessWidget {
               child: const Icon(Icons.notifications_outlined),
             ),
           ),
+          IconButton(
+            tooltip: 'Calendar & history',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => HistoryScreen(controller: controller),
+              ),
+            ),
+            icon: const Icon(Icons.calendar_month_outlined),
+          ),
         ],
       ),
       body: controller.isLoading
@@ -76,6 +89,17 @@ class TodayScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
+                                'Welcome back, $userName',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(
+                                      color: scheme.onPrimaryContainer,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
                                 '$completedCount of ${habits.length} completed',
                                 style: Theme.of(context)
                                     .textTheme
@@ -87,7 +111,7 @@ class TodayScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Keep your hive streak alive today!',
+                                '${habits.length - completedCount} pending · ${(progress * 100).round()}% daily progress',
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -163,7 +187,69 @@ class TodayScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text(
+                                '${habits.length - completedCount}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              const Text('Pending', style: TextStyle(fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text(
+                                '${controller.hives.length}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              const Text('Hives', style: TextStyle(fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            children: [
+                              Text(
+                                '${(progress * 100).round()}%',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                              const Text('Today', style: TextStyle(fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
                 Text(
                   'Your Habits',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -198,6 +284,8 @@ class TodayScreen extends StatelessWidget {
                               required category,
                               required hiveId,
                               required targetDaysPerWeek,
+                              required reminderEnabled,
+                              required reminderMinutes,
                             }) {
                               controller.updateHabit(
                                 habitId: habit.id,
@@ -206,11 +294,14 @@ class TodayScreen extends StatelessWidget {
                                 category: category,
                                 hiveId: hiveId,
                                 targetDaysPerWeek: targetDaysPerWeek,
+                                reminderEnabled: reminderEnabled,
+                                reminderMinutes: reminderMinutes,
                               );
                             },
                           ),
                         );
                       },
+                      onPause: () => controller.togglePauseHabit(habit.id),
                       onDelete: () => controller.deleteHabit(habit.id),
                     ),
                   ),
@@ -229,6 +320,8 @@ class TodayScreen extends StatelessWidget {
                 required category,
                 required hiveId,
                 required targetDaysPerWeek,
+                required reminderEnabled,
+                required reminderMinutes,
               }) {
                 controller.addHabit(
                   title: title,
@@ -236,6 +329,8 @@ class TodayScreen extends StatelessWidget {
                   category: category,
                   hiveId: hiveId,
                   targetDaysPerWeek: targetDaysPerWeek,
+                  reminderEnabled: reminderEnabled,
+                  reminderMinutes: reminderMinutes,
                 );
               },
             ),

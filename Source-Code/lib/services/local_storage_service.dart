@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/checkin.dart';
 import '../models/habit.dart';
 import '../models/hive.dart';
+import '../models/hive_post.dart';
 import '../models/nudge.dart';
 import 'seed_data.dart';
 
@@ -11,6 +12,7 @@ class LocalStorageService {
   static const _checkInsKey = 'habithive_checkins_v1';
   static const _hivesKey = 'habithive_hives_v1';
   static const _nudgesKey = 'habithive_nudges_v1';
+  static const _hivePostsKey = 'habithive_hive_posts_v1';
   static const _dailyFocusKey = 'habithive_daily_focus_v1';
 
   Future<String?> loadDailyFocus(String dateKey) async {
@@ -119,12 +121,31 @@ class LocalStorageService {
     );
   }
 
+  Future<List<HivePost>> loadHivePosts() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_hivePostsKey);
+    if (raw == null) return [];
+    final list = jsonDecode(raw) as List<dynamic>;
+    return list
+        .map((e) => HivePost.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<void> saveHivePosts(List<HivePost> posts) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _hivePostsKey,
+      jsonEncode(posts.map((post) => post.toJson()).toList()),
+    );
+  }
+
   Future<void> resetAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_habitsKey);
     await prefs.remove(_checkInsKey);
     await prefs.remove(_hivesKey);
     await prefs.remove(_nudgesKey);
+    await prefs.remove(_hivePostsKey);
     await prefs.remove(_dailyFocusKey);
   }
 }

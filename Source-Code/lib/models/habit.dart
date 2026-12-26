@@ -8,6 +8,8 @@ class Habit {
     required this.targetDaysPerWeek,
     required this.createdAt,
     this.isArchived = false,
+    this.reminderEnabled = false,
+    this.reminderMinutes,
   });
 
   final String id;
@@ -18,6 +20,8 @@ class Habit {
   final int targetDaysPerWeek;
   final DateTime createdAt;
   final bool isArchived;
+  final bool reminderEnabled;
+  final int? reminderMinutes;
 
   Habit copyWith({
     String? title,
@@ -26,6 +30,8 @@ class Habit {
     String? hiveId,
     int? targetDaysPerWeek,
     bool? isArchived,
+    bool? reminderEnabled,
+    int? reminderMinutes,
   }) {
     return Habit(
       id: id,
@@ -36,6 +42,8 @@ class Habit {
       targetDaysPerWeek: targetDaysPerWeek ?? this.targetDaysPerWeek,
       createdAt: createdAt,
       isArchived: isArchived ?? this.isArchived,
+      reminderEnabled: reminderEnabled ?? this.reminderEnabled,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     );
   }
 
@@ -48,6 +56,8 @@ class Habit {
         'targetDaysPerWeek': targetDaysPerWeek,
         'createdAt': createdAt.toIso8601String(),
         'isArchived': isArchived,
+        'reminderEnabled': reminderEnabled,
+        'reminderMinutes': reminderMinutes,
       };
 
   factory Habit.fromJson(Map<String, dynamic> json) => Habit(
@@ -59,5 +69,7 @@ class Habit {
         targetDaysPerWeek: json['targetDaysPerWeek'] as int? ?? 5,
         createdAt: DateTime.parse(json['createdAt'] as String),
         isArchived: json['isArchived'] as bool? ?? false,
+        reminderEnabled: json['reminderEnabled'] as bool? ?? false,
+        reminderMinutes: json['reminderMinutes'] as int?,
       );
 }

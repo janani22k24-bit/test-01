@@ -10,6 +10,7 @@ class HabitCard extends StatelessWidget {
     required this.streakDays,
     required this.onToggle,
     required this.onEdit,
+    required this.onPause,
     required this.onDelete,
   });
 
@@ -18,6 +19,7 @@ class HabitCard extends StatelessWidget {
   final int streakDays;
   final VoidCallback onToggle;
   final VoidCallback onEdit;
+  final VoidCallback onPause;
   final VoidCallback onDelete;
 
   @override
@@ -71,15 +73,47 @@ class HabitCard extends StatelessWidget {
                 ),
               ),
               StreakBadge(days: streakDays),
-              IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                onPressed: onEdit,
-                tooltip: 'Edit habit',
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete_outline, size: 20),
-                onPressed: onDelete,
-                tooltip: 'Delete habit',
+              PopupMenuButton<String>(
+                tooltip: 'Habit actions',
+                onSelected: (action) {
+                  switch (action) {
+                    case 'edit':
+                      onEdit();
+                      break;
+                    case 'pause':
+                      onPause();
+                      break;
+                    case 'delete':
+                      onDelete();
+                      break;
+                  }
+                },
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                    value: 'edit',
+                    child: ListTile(
+                      leading: Icon(Icons.edit_outlined),
+                      title: Text('Edit'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'pause',
+                    child: ListTile(
+                      leading: const Icon(Icons.pause_circle_outline),
+                      title: Text(habit.isArchived ? 'Restart' : 'Pause'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 'delete',
+                    child: ListTile(
+                      leading: Icon(Icons.delete_outline),
+                      title: Text('Delete'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

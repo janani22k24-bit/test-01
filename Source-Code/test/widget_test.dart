@@ -48,4 +48,97 @@ void main() {
     expect(restoredController.dailyFocusHabitId, isNull);
     restoredController.dispose();
   });
+
+  test('today check-ins remain unique when toggled on and off', () async {
+    final controller = HabitHiveController();
+    await controller.init();
+
+    await controller.toggleTodayCheckIn('hab_walk');
+    expect(
+      controller.checkIns
+          .where((checkIn) =>
+              checkIn.habitId == 'hab_walk' &&
+              checkIn.dateKey == controller.todayKey)
+          .length,
+      1,
+    );
+
+    await controller.toggleTodayCheckIn('hab_walk');
+    expect(
+      controller.checkIns.any((checkIn) =>
+          checkIn.habitId == 'hab_walk' &&
+          checkIn.dateKey == controller.todayKey),
+      isFalse,
+    );
+    controller.dispose();
+  });
+
+  test('hive posts and reactions persist locally', () async {
+    final controller = HabitHiveController();
+    await controller.init();
+    final hiveId = controller.hives.first.id;
+    await controller.addHivePost(
+      hiveId: hiveId,
+      authorName: 'Janani',
+      message: 'One step at a time!',
+      type: 'celebration',
+    );
+    final postId = controller.hivePosts.first.id;
+    await controller.togglePostReaction(postId);
+    controller.dispose();
+
+    final restoredController = HabitHiveController();
+    await restoredController.init();
+    expect(restoredController.hivePosts.first.message, 'One step at a time!');
+    expect(restoredController.hivePosts.first.reactionCount, 1);
+    expect(restoredController.hivePosts.first.reactedByCurrentUser, isTrue);
+    restoredController.dispose();
+  });
+
+  test('a hive member cannot be nudged again within 24 hours', () async {
+    final controller = HabitHiveController();
+    await controller.init();
+    final hive = controller.hives.first;
+    final member = hive.members.firstWhere(
+      (item) => !item.isCurrentUser && !item.checkedInToday,
+    );
+
+    await controller.sendNudge(
+      hiveId: hive.id,
+      member: member,
+      message: 'You have got this!',
+    );
+    await expectLater(
+      controller.sendNudge(
+        hiveId: hive.id,
+        member: member,
+        message: 'Checking in again!',
+      ),
+      throwsA(isA<StateError>()),
+    );
+    controller.dispose();
+  });
+
+  test('leaving a hive removes its posts and unlinks its habits', () async {
+    final controller = HabitHiveController();
+    await controller.init();
+    const hiveId = 'hive_morning';
+    await controller.addHivePost(
+      hiveId: hiveId,
+      authorName: 'Janani',
+      message: 'See you tomorrow!',
+    );
+
+    await controller.leaveHive(hiveId);
+
+    expect(controller.hives.any((hive) => hive.id == hiveId), isFalse);
+    expect(controller.hivePosts.any((post) => post.hiveId == hiveId), isFalse);
+    expect(
+      controller.habits
+          .where((habit) => habit.hiveId == hiveId)
+          .toList(),
+      isEmpty,
+    );
+    controller.dispose();
+  });
 }

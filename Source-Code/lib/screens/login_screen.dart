@@ -33,6 +33,39 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  void _showGooglePicker(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Choose a Google Account'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(ctx);
+              widget.onLoginSuccess('Janani (janani@gmail.com)');
+            },
+            child: const ListTile(
+              leading: CircleAvatar(child: Text('J')),
+              title: Text('Janani'),
+              subtitle: Text('janani@gmail.com'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () {
+              Navigator.pop(ctx);
+              widget.onLoginSuccess('Alex Rivera (alex@gmail.com)');
+            },
+            child: const ListTile(
+              leading: CircleAvatar(child: Text('A')),
+              title: Text('Alex Rivera'),
+              subtitle: Text('alex@gmail.com'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -105,14 +138,38 @@ class _LoginScreenState extends State<LoginScreen> {
                         ? 'Password must be at least 6 characters'
                         : null,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Reset Password'),
+                            content: const Text(
+                              'A password reset link has been sent to your email address.',
+                            ),
+                            actions: [
+                              FilledButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: const Text('OK'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      child: const Text('Forgot Password?'),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
                   FilledButton(
                     onPressed: _submit,
                     child: Text(_isRegister ? 'Create Account' : 'Sign In'),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton.icon(
-                    onPressed: () => widget.onLoginSuccess('Google User'),
+                    onPressed: () => _showGooglePicker(context),
                     icon: const Icon(Icons.g_mobiledata, size: 28),
                     label: const Text('Continue with Google'),
                   ),

@@ -1,19 +1,47 @@
 import 'package:flutter/material.dart';
+import 'community_screen.dart';
 import '../state/habit_hive_controller.dart';
 import '../widgets/streak_badge.dart';
 import 'hive_detail_screen.dart';
 
 class HivesScreen extends StatelessWidget {
-  const HivesScreen({super.key, required this.controller});
+  const HivesScreen({
+    super.key,
+    required this.controller,
+    required this.userName,
+  });
 
   final HabitHiveController controller;
+  final String userName;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Accountability Hives')),
+      appBar: AppBar(
+        title: const Text('Accountability Hives'),
+        actions: [
+          IconButton(
+            tooltip: 'Hive activity feed',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CommunityScreen(
+                  controller: controller,
+                  userName: userName,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.forum_outlined),
+          ),
+          TextButton.icon(
+            onPressed: () => _showJoinHiveDialog(context),
+            icon: const Icon(Icons.login),
+            label: const Text('Join'),
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -27,14 +55,16 @@ class HivesScreen extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.emoji_events, color: scheme.onSecondaryContainer),
+                      Icon(Icons.emoji_events,
+                          color: scheme.onSecondaryContainer),
                       const SizedBox(width: 8),
                       Text(
                         'Weekly Hive Challenge',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: scheme.onSecondaryContainer,
-                            ),
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                  color: scheme.onSecondaryContainer,
+                                ),
                       ),
                     ],
                   ),
@@ -76,6 +106,7 @@ class HivesScreen extends StatelessWidget {
                       builder: (_) => HiveDetailScreen(
                         hiveId: hive.id,
                         controller: controller,
+                        userName: userName,
                       ),
                     ),
                   );
@@ -131,6 +162,77 @@ class HivesScreen extends StatelessWidget {
               }
             },
             child: const Text('Create'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showJoinHiveDialog(BuildContext context) {
+    final codeCtrl = TextEditingController();
+    const publicCodes = [
+      ('STUDY-101', 'Study Sprint · Learning'),
+      ('YOGA-EVE', 'Evening Yoga · Wellness'),
+      ('WATER-8X', 'Hydration Squad · Health'),
+    ];
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Join a Hive'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: codeCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Invite Code (e.g. RISE-2026)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Or tap a public Hive to join:',
+                style: Theme.of(ctx).textTheme.labelMedium,
+              ),
+              const SizedBox(height: 6),
+              ...publicCodes.map(
+                (item) => ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.hive_outlined),
+                  title: Text(item.$2),
+                  subtitle: Text('Code: ${item.$1}'),
+                  onTap: () async {
+                    await controller.joinHiveByCode(item.$1);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Joined ${item.$2}!')),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final ok = await controller.joinHiveByCode(codeCtrl.text);
+              if (ctx.mounted) Navigator.pop(ctx);
+              if (context.mounted && ok) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Joined Hive!')),
+                );
+              }
+            },
+            child: const Text('Join'),
           ),
         ],
       ),

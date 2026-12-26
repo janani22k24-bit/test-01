@@ -18,6 +18,8 @@ class HabitFormSheet extends StatefulWidget {
     required String category,
     required String hiveId,
     required int targetDaysPerWeek,
+    required bool reminderEnabled,
+    required int? reminderMinutes,
   }) onSubmit;
 
   @override
@@ -31,6 +33,8 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
   String _category = 'Productivity';
   late String _hiveId;
   int _targetDays = 5;
+  bool _reminderEnabled = false;
+  TimeOfDay _reminderTime = const TimeOfDay(hour: 9, minute: 0);
 
   @override
   void initState() {
@@ -40,10 +44,17 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
       _titleController.text = existing.title;
       _descController.text = existing.description;
       _category = existing.category;
-      _hiveId = existing.hiveId;
+      _hiveId = widget.hives.any((hive) => hive.id == existing.hiveId)
+          ? existing.hiveId
+          : '';
       _targetDays = existing.targetDaysPerWeek;
+      _reminderEnabled = existing.reminderEnabled;
+      final minutes = existing.reminderMinutes;
+      if (minutes != null) {
+        _reminderTime = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
+      }
     } else {
-      _hiveId = widget.hives.isNotEmpty ? widget.hives.first.id : 'hive_morning';
+      _hiveId = widget.hives.isNotEmpty ? widget.hives.first.id : '';
     }
   }
 
@@ -81,8 +92,9 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                   labelText: 'Habit Name',
                   border: OutlineInputBorder(),
                 ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Enter a habit name' : null,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Enter a habit name'
+                    : null,
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -94,7 +106,7 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: _category,
+                initialValue: _category,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),
@@ -108,19 +120,27 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                 ]
                     .map((c) => DropdownMenuItem(value: c, child: Text(c)))
                     .toList(),
-                onChanged: (v) => setState(() => _category = v ?? 'Productivity'),
+                onChanged: (v) =>
+                    setState(() => _category = v ?? 'Productivity'),
               ),
               const SizedBox(height: 12),
               if (widget.hives.isNotEmpty)
                 DropdownButtonFormField<String>(
-                  value: _hiveId,
+                  initialValue: _hiveId,
                   decoration: const InputDecoration(
                     labelText: 'Accountability Hive',
                     border: OutlineInputBorder(),
                   ),
-                  items: widget.hives
-                      .map((h) => DropdownMenuItem(value: h.id, child: Text(h.name)))
-                      .toList(),
+                  items: [
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('No Hive'),
+                    ),
+                    ...widget.hives.map((h) => DropdownMenuItem(
+                          value: h.id,
+                          child: Text(h.name),
+                        )),
+                  ],
                   onChanged: (v) => setState(() => _hiveId = v ?? _hiveId),
                 ),
               const SizedBox(height: 12),
@@ -140,6 +160,38 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                   Text('$_targetDays'),
                 ],
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Habit reminder'),
+                subtitle: Text(
+                  _reminderEnabled
+                      ? 'Reminder time: ${_reminderTime.format(context)}'
+                      : 'Set a preferred reminder time',
+                ),
+                value: _reminderEnabled,
+                onChanged: (value) => setState(() => _reminderEnabled = value),
+              ),
+              if (_reminderEnabled)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.alarm_outlined),
+                  title: const Text('Reminder time'),
+                  trailing: Text(_reminderTime.format(context)),
+                  onTap: () async {
+                    final picked = await showTimePicker(
+                      context: context,
+                      initialTime: _reminderTime,
+                    );
+                    if (picked != null) {
+                      setState(() => _reminderTime = picked);
+                    }
+                  },
+                ),
+              const Text(
+                'Reminder settings are saved on this device; system notifications are not enabled in this offline demo.',
+                style: TextStyle(fontSize: 12),
+              ),
+              const SizedBox(height: 8),
               const SizedBox(height: 12),
               FilledButton(
                 onPressed: () {
@@ -150,12 +202,18 @@ class _HabitFormSheetState extends State<HabitFormSheet> {
                       category: _category,
                       hiveId: _hiveId,
                       targetDaysPerWeek: _targetDays,
+                      reminderEnabled: _reminderEnabled,
+                      reminderMinutes: _reminderEnabled
+                          ? _reminderTime.hour * 60 + _reminderTime.minute
+                          : null,
                     );
                     Navigator.pop(context);
                   }
                 },
                 child: Text(
-                  widget.existingHabit == null ? 'Create Habit' : 'Save Changes',
+                  widget.existingHabit == null
+                      ? 'Create Habit'
+                      : 'Save Changes',
                 ),
               ),
             ],
