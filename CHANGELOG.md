@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1001aa5] - 2026-12-26 09:32:00 IST
+
+- **Progression**: `2b83161` --> `f3b1863` --> `1001aa5`
+- **Old Commit Hash**: `2b83161`
+- **New Commit Hash**: `1001aa5`
+- **Timestamp (IST)**: `2026-12-26 09:32:00 IST`
+- **Commit Message**: `chore(structure): move Backend into Source-Code/Backend`
+
+### Progression Summary
+Moved `Backend/` into `Source-Code/Backend/` so all newly created application source code lives inside `Source-Code/`.
+Kept the `Common-Template/` root clean and unchanged.
+Updated `.gitignore` to ignore `Source-Code/Backend/node_modules/`.
+
+### Keylogger Report
+The user requested moving all newly created files into `Source-Code/` and approved committing and pushing the move.
+All 5 tracked backend files were renamed cleanly via Git without modifying any template files.
+No manual code edits were made during this step.
+
+---
+
 ## [2b83161] - 2026-12-25 18:43:15 IST
 
 - **Progression**: `9ab9083` --> `c5fe071` --> `2b83161`
